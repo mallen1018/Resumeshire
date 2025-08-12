@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Magic Mirror • Princess Christine</title>
+<style>
+  :root{
+    --bg1:#0f1431; --bg2:#1b1f49; --gold:#f6d66e; --teal:#7bd4d4; --rose:#ff7eb6; --white:#fff;
+  }
+  html,body{height:100%;margin:0}
+  body{
+    font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    color: var(--white);
+    background: radial-gradient(1200px 600px at 50% 0%, #223 0%, #0f1431 55%), linear-gradient(180deg, var(--bg2), var(--bg1) 45%, #0b0e22 100%);
+    overflow-x:hidden;
+  }
+
+  /* Soft twinkling stars */
+  .stars, .stars:before, .stars:after{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.9) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 80% 20%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 60% 70%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(2px 2px at 30% 80%, rgba(255,255,255,.9) 50%, transparent 51%);
+    animation: twinkle 6s linear infinite;
+    pointer-events:none;
+    opacity:.35;
+  }
+  .stars:before{ animation-duration:9s; opacity:.25 }
+  .stars:after { animation-duration:12s; opacity:.2 }
+  @keyframes twinkle{ from{filter:hue-rotate(0)} to{filter:hue-rotate(360deg)} }
+
+  .wrap{
+    max-width:1100px; margin:0 auto; padding:28px 20px 80px; position:relative;
+  }
+
+  header{
+    text-align:center; margin-top:8px; margin-bottom:8px;
+  }
+  .title{font-family:'Cinzel Decorative', serif; 
+    font-size:clamp(28px, 4.2vw, 54px);
+    font-weight:900; letter-spacing:.5px;
+    text-shadow:0 2px 0 #0006, 0 8px 30px #0008;
+  }
+  .subtitle{ color:#f3ecd1; text-shadow:0 1px 0 #0007; }
+
+  /* Scene layout */
+  .scene{
+    position:relative;
+    display:grid;
+    grid-template-columns: 1fr; justify-items:center;
+    align-items:end;
+    gap:18px;
+    margin-top:14px;
+  }
+
+  .castle{
+    position:relative;
+    align-self:end;
+    justify-self:center;
+    width:min(520px, 90%);
+    filter: drop-shadow(0 20px 40px #0008);
+    animation: floaty 6s ease-in-out infinite;
+  }
+  @keyframes floaty{
+    0%,100%{ transform: translateY(0) }
+    50%{ transform: translateY(-8px) }
+  }
+
+  .mirror{
+    position:relative;
+    justify-self:center;
+    width:min(360px, 80vw);
+    filter: drop-shadow(0 12px 30px #0009);
+  }
+  .mirror-glow{
+    position:absolute; inset:-15% -10%;
+    background: radial-gradient(circle at 50% 50%, rgba(246,214,110,.35), transparent 60%);
+    z-index:-1; filter: blur(18px);
+  }
+
+  /* Princess */
+  .princess{ display:block !important;  display:block;  position:relative; right:auto; bottom:auto; margin-top:14px;
+    position:absolute;
+    right:-40px; bottom:10px;
+    width:min(360px, 42vw);
+    transform-origin: 60% 90%;
+    animation: appear 900ms ease forwards, sway 4.5s ease-in-out 300ms infinite;
+    filter: drop-shadow(0 12px 22px #0008);
+    display:none;
+  }
+  @keyframes appear{
+    from{ opacity:0; transform: translateY(30px) scale(.98) }
+    to  { opacity:1; transform: translateY(0)   scale(1) }
+  }
+  @keyframes sway{
+    0%,100% { transform: rotate(0deg) }
+    50% { transform: rotate(-2deg) }
+  }
+
+  /* Mice helpers */
+  .mice{ display:block !important;  display:block;  position:absolute; left:10px; bottom:12px; width:220px; filter: drop-shadow(0 8px 18px #0009); }
+  .mouse-tag{ position:absolute; top:-18px; left:0; right:0; text-align:center; font-size:12px; opacity:.9 }
+
+  /* Compliments inside mirror */
+  .compliment{ z-index:4; position:absolute; inset:20% 12% 24% 12%; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:600; line-height:1.15; font-size:clamp(16px, 2.1vw, 24px); color:#1b204a; text-shadow:0 1px 0 #fff8, 0 0 22px #fff4; font-family:'Cormorant Garamond','IM Fell English', serif; }
+
+  /* Controls */
+  .controls{ position:relative; z-index:6; position:relative; z-index:5;
+    margin:18px auto 0; display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+  }
+  .btn{
+    background: linear-gradient(180deg, #ffe79b, #f6d66e);
+    color:#332600; font-weight:800; border:0; border-radius:999px; padding:12px 18px;
+    box-shadow: 0 6px 0 #b48d2b, 0 14px 30px #0006;
+    cursor:pointer; transition:.15s transform ease, .15s filter ease;
+  }
+  .btn:hover{ transform: translateY(-2px) }
+  .btn:active{ transform: translateY(0); box-shadow: 0 4px 0 #b48d2b, 0 8px 18px #0006 }
+  .hint{ text-align:center; opacity:.85; font-size:14px; margin-top:10px }
+
+  /* Footer note */
+  footer{ text-align:center; opacity:.7; margin-top:30px; font-size:12px }
+
+  @media (max-width: 900px){
+    .scene{ grid-template-columns: 1fr; justify-items:center; }
+    .princess{ display:block !important;  display:block;  position:relative; right:auto; bottom:auto; margin-top:14px; position:relative; right:auto; justify-self:center; margin-top:8px }
+    .mice{ display:block !important;  display:block;  position:relative; left:auto; justify-self:center; margin:0 auto 10px }
+  }
+
+  /* Mirror text uses title font */
+  .compliment, .fortune { font-family: 'Cinzel Decorative', serif !important; letter-spacing: .3px; }
+  
+  /* Add sparkle overlay */
+  .sparkle-layer, .sparkle-layer:before, .sparkle-layer:after{
+    content:"";
+    position:fixed; inset:0; pointer-events:none; z-index:1;
+    background-image:
+      radial-gradient(2px 2px at 10% 30%, rgba(255,255,255,.9) 50%, transparent 51%),
+      radial-gradient(2px 2px at 30% 80%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 70% 20%, rgba(255,255,255,.85) 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 85% 65%, rgba(255,255,255,.9) 50%, transparent 51%);
+    animation: sparkleFloat 10s ease-in-out infinite;
+    mix-blend-mode: screen;
+    opacity:.25;
+  }
+  .sparkle-layer:before{ animation-duration: 14s; opacity:.2 }
+  .sparkle-layer:after { animation-duration: 18s; opacity:.18 }
+  @keyframes sparkleFloat{
+    0%,100%{ transform: translateY(0) }
+    50%{ transform: translateY(-8px) }
+  }
+
+  /* Background sparkle layer */
+  .sparkle-bg, .sparkle-bg:before, .sparkle-bg:after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      radial-gradient(2px 2px at 10% 30%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 80% 20%, rgba(255,255,255,.6) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 60% 70%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1.8px 1.8px at 30% 80%, rgba(255,255,255,.65) 50%, transparent 51%);
+    animation: sparkle-twinkle 10s linear infinite;
+    opacity:.25;
+  }
+  .sparkle-bg:before{ animation-duration:14s; opacity:.2 }
+  .sparkle-bg:after { animation-duration:18s; opacity:.18 }
+  @keyframes sparkle-twinkle{ from{ transform:translateY(0) } to{ transform:translateY(-8px) } }
+
+
+  /* Audio toggle */
+  .audio-toggle{
+    position:fixed; right:16px; bottom:16px; z-index:10;
+    background: linear-gradient(180deg, #ffe79b, #f6d66e);
+    color:#332600; font-weight:800; border:0; border-radius:999px; padding:10px 14px;
+    box-shadow: 0 6px 0 #b48d2b, 0 14px 30px #0006; cursor:pointer;
+    font-family:'IM Fell English', serif;
+  }
+  .audio-toggle:hover{ transform: translateY(-2px) }
+
+  @keyframes mice-idle { 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-3px) } }
+  .mice{ display:block !important;  animation: mice-idle 3.8s ease-in-out infinite; }
+
+  .mirror-glow{pointer-events:none;}
+
+  .compliment{pointer-events:none;}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+</head>
+
+
+<body>
+  <div class="sparkle-bg"></div>
+  <div class="sparkle-layer"></div>
+<div class="stars"></div>
+
+<div class="wrap">
+  <header>
+    <div class="title">The Magic Mirror of Resumeshire</div>
+    <div class="subtitle">Peer into the glass and see what the kingdom says…</div>
+  </header>
+
+  <section class="scene" aria-label="Fairytale Scene"><div style="position:relative; align-self:center; justify-self:center;">
+      <div class="mirror-glow" aria-hidden="true"></div>
+      <img class="mirror" id="mirrorGif" src="mirror.gif" alt="Enchanted mirror with sparkling frame" />
+      <div id="compliment" class="compliment">Tap the mirror for a royal compliment</div>
+    </div>
+
+    <img id="princess" class="princess" src="princess.png" alt="Princess Christine illustration" />
+    <div id="miceWrap" class="mice"><img src="mice.png" style="width:100%" alt="Royal helper mice" />
+    </div>
+  </section>
+
+  <footer>Made with a pinch of pixie dust for Christine’s royal birthday.</footer>
+</div>
+
+<script>
+  const compliments = [
+      "In the kingdom of productivity, you wear the crown",
+      "Your wisdom could guide knights and managers alike",
+      "You turn every task into a happily ever after",
+      "The scrolls of legend speak of your unmatched skill",
+      "Your kindness is the fairest magic of them all",
+      "Even dragons step aside when you\u2019re on a mission",
+      "You wield the sword of problem\u2011solving with grace",
+      "Your ideas sparkle brighter than any royal jewel",
+      "Every castle needs a champion \u2014 and you\u2019re ours",
+      "Your patience could tame the most stubborn of trolls",
+      "You work wonders faster than a fairy godmother\u2019s wand",
+      "Your laughter is a spell that lifts the whole kingdom",
+      "No labyrinth of deadlines can trap your clever mind",
+      "You make teamwork feel like a grand royal ball",
+      "Your voice carries like a trusted royal advisor",
+      "You bring balance to the realm, even in stormy times",
+      "Your brilliance shines like a lantern in the enchanted forest",
+      "With you in the castle, no quest is impossible",
+      "You\u2019ve mastered the art of turning chaos into harmony",
+      "Your courage and charm would win any fairytale crown"
+    ];
+
+  let idx = 0;
+  const el = document.getElementById('compliment');
+  function showNext(){
+    idx = (idx + 1) % compliments.length;
+    el.animate([{opacity:1},{opacity:0}], {duration:160, fill:'forwards'}).onfinish = () => {
+      el.textContent = compliments[idx];
+      el.animate([{opacity:0},{opacity:1}], {duration:200, fill:'forwards'});
+    };
+  }
+  document.querySelector('.mirror').addEventListener('click', showNext);
+  </script>
+
+<script>
+document.addEventListener('mousemove', function(e) {
+    let sparkle = document.createElement('div');
+    sparkle.className = 'sparkle-cursor';
+    document.body.appendChild(sparkle);
+    sparkle.style.left = e.pageX + 'px';
+    sparkle.style.top = e.pageY + 'px';
+    
+    setTimeout(() => {
+        sparkle.remove();
+    }, 1000);
+});
+
+const style = document.createElement('style');
+style.innerHTML = `
+.sparkle-cursor {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: radial-gradient(circle, rgba(255,215,0,1) 0%, rgba(255,215,0,0) 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: sparkleFade 1s forwards;
+}
+@keyframes sparkleFade {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0.5); opacity: 0; }
+}
+`;
+document.head.appendChild(style);
+</script>
+
+
+  <audio id="bgAudio" preload="auto" loop src="the-princess-and-her-jewels-120679.mp3"></audio>
+  <button id="audioToggle" class="audio-toggle" aria-pressed="false" title="Toggle music">🔇 Music</button>
+
+
+<script>
+  (function(){
+    const bg = document.getElementById('bgAudio');
+    const toggle = document.getElementById('audioToggle');
+    let started = false;
+    const desiredVolume = 0.25;
+
+    function fadeTo(target, duration=800){
+      const steps = 16, stepTime = duration/steps;
+      const start = bg.volume || 0;
+      let i = 0;
+      const timer = setInterval(()=>{
+        i++;
+        const t = i/steps;
+        bg.volume = start + (target - start) * t;
+        if(i>=steps){ clearInterval(timer); bg.volume = target; }
+      }, stepTime);
+    }
+
+    async function startAudio(){
+      if (started) return;
+      started = true;
+      try{
+        bg.volume = 0.0;
+        await bg.play();
+        fadeTo(desiredVolume, 900);
+        toggle.textContent = '🔊 Music';
+        toggle.setAttribute('aria-pressed','true');
+      }catch(e){
+        toggle.textContent = '🔇 Music';
+        toggle.setAttribute('aria-pressed','false');
+      }
+    }
+
+    // Autoplay policies require a user gesture: start after first interaction
+    ['click','keydown','touchstart'].forEach(ev => 
+      document.addEventListener(ev, startAudio, { once:true, passive:true })
+    );
+
+    // Manual toggle
+    toggle.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      if(bg.paused){
+        bg.play().then(()=>{
+          fadeTo(desiredVolume, 700);
+          toggle.textContent = '🔊 Music';
+          toggle.setAttribute('aria-pressed','true');
+        }).catch(()=>{
+          toggle.textContent = '🔇 Music';
+          toggle.setAttribute('aria-pressed','false');
+        });
+      }else{
+        fadeTo(0.0, 400);
+        setTimeout(()=>{ try{ bg.pause(); }catch(e){} }, 420);
+        toggle.textContent = '🔇 Music';
+        toggle.setAttribute('aria-pressed','false');
+      }
+    });
+  })();
+</script>
+
+
+<script>
+  // Setup mirror interactions and show characters
+  (function(){
+    const el = document.getElementById('compliment') || document.getElementById('text') || document.querySelector('.compliment');
+    const mirror = document.getElementById('mirrorGif') || document.querySelector('.mirror');
+    let idx = -1;
+    function showNext(){
+      idx = (idx + 1) % compliments.length;
+      el.animate([{opacity:1},{opacity:0}], {duration:160, fill:'forwards'}).onfinish = () => {
+        el.textContent = compliments[idx];
+        el.animate([{opacity:0},{opacity:1}], {duration:200, fill:'forwards'});
+      };
+    }
+    if(mirror){ mirror.addEventListener('click', showNext); }
+    const praiseBtn = if(praiseBtn){ praiseBtn.addEventListener('click', showNext); }
+
+    // Auto-show princess and mice with gentle entrance
+    const p = document.getElementById('princess');
+    const m = document.getElementById('miceWrap');
+    document.addEventListener('DOMContentLoaded', ()=>{
+      if(p){
+        p.style.display = 'block';
+        p.animate([{opacity:0, transform:'translateY(12px) scale(.98)'},{opacity:1, transform:'translateY(0) scale(1)'}], {duration:600, easing:'ease-out', fill:'forwards'});
+      }
+      if(m){
+        m.style.display = 'block';
+        m.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], {duration:900, easing:'ease-in-out'});
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
